@@ -1,4 +1,4 @@
-# 🎬 CineVa – AI Movie Recommendation System
+# 🎬 CineVa – A Movie Recommendation System
 
 CineVa is a full-stack movie recommendation platform that helps users discover movies based on their interests.
 
