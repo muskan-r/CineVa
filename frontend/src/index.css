@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+/* ===========================
+   GOOGLE FONT
+=========================== */
+
+
+
+/* ===========================
+   ROOT
+=========================== */
+
+:root {
+  font-family: "Inter", sans-serif;
+
+  color: white;
+  background: #09090b;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  scroll-behavior: smooth;
+}
+
+/* ===========================
+   BODY
+=========================== */
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+
+  background: #09090b;
+  color: white;
+
+  overflow-x: hidden;
+}
+
+/* ===========================
+   SCROLLBAR
+=========================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111111;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ef4444;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #dc2626;
+}
+
+/* ===========================
+   SELECTION
+=========================== */
+
+::selection {
+  background: #ef4444;
+  color: white;
+}
+
+/* ===========================
+   BACKGROUND
+=========================== */
+
+.auth-bg {
+  background:
+    radial-gradient(circle at top left,
+      rgba(239,68,68,.22),
+      transparent 35%),
+
+    radial-gradient(circle at bottom right,
+      rgba(139,92,246,.18),
+      transparent 35%),
+
+    #09090b;
+}
+
+/* ===========================
+   GRID
+=========================== */
+
+.grid-pattern {
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+
+  background-size: 45px 45px;
+}
+
+/* ===========================
+   GLASS CARD
+=========================== */
+
+.glass {
+  background: rgba(24,24,27,.72);
+
+  backdrop-filter: blur(25px);
+
+  border: 1px solid rgba(255,255,255,.08);
+
+  box-shadow:
+      0 10px 40px rgba(0,0,0,.45);
+}
+
+/* ===========================
+   BUTTON GLOW
+=========================== */
+
+.red-glow:hover {
+  box-shadow:
+      0 0 30px rgba(239,68,68,.45);
+}
+
+/* ===========================
+   ANIMATIONS
+=========================== */
+
+@keyframes float {
+
+  0%{
+    transform:translateY(0px);
+  }
+
+  50%{
+    transform:translateY(-12px);
+  }
+
+  100%{
+    transform:translateY(0px);
+  }
+
+}
+
+.float-animation{
+
+  animation:float 5s ease-in-out infinite;
+
+}
+
+/* ===========================
+   INPUT AUTO FILL
+=========================== */
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+
+  -webkit-text-fill-color:white;
+
+  transition:background-color 9999s ease-in-out 0s;
+
+}

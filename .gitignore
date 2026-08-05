@@ -1,0 +1,35 @@
+# ==========================
+# Node
+# ==========================
+node_modules/
+frontend/node_modules/
+
+# Build
+dist/
+frontend/dist/
+
+# ==========================
+# Python
+# ==========================
+backend/venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# ==========================
+# Environment Files
+# ==========================
+backend/.env
+frontend/.env
+.env
+
+# ==========================
+# VS Code
+# ==========================
+.vscode/
+
+# ==========================
+# OS Files
+# ==========================
+.DS_Store
+Thumbs.db
