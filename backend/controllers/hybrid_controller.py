@@ -32,16 +32,16 @@ def load_content_models():
         print("Loading content models...")
         movies = pickle.load(open("data/movies.pkl", "rb"))
         movie_vectors = pickle.load(open("data/movie_vectors.pkl", "rb"))
-        movies_db = pd.read_csv("data/movies_DB.csv")
+        # movies_db = pd.read_csv("data/movies_DB.csv")
 
 
 def load_svd_models():
-    global svd_model, trainset
+    global svd_model
 
     if svd_model is None:
         print("Loading SVD models...")
         svd_model = pickle.load(open("data/svd_model.pkl", "rb"))
-        trainset = pickle.load(open("data/trainset.pkl", "rb"))
+        # trainset = pickle.load(open("data/trainset.pkl", "rb"))
 print("Hybrid Recommendation Model Loaded Successfully!")
 
 # -------------------------------------------------------
