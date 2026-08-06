@@ -34,7 +34,11 @@ frontend/.env
 .DS_Store
 Thumbs.db
 
-# ML datasets
+# ==========================
+# ML Model Files
+# ==========================
 backend/data/
-*.csv
+backend/data_n/
 *.pkl
+backend/data/*.csv
+backend/data_n/*.csv

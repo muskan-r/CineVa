@@ -1,8 +1,13 @@
+import subprocess
+import sys
+
+subprocess.run([sys.executable, "download_models.py"])
 from flask import Flask
 from flask_cors import CORS
 
 from config import Config
 from database.db import db
+
 
 # Routes
 from routes.auth_routes import auth_bp
