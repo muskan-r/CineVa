@@ -1,6 +1,7 @@
 import pickle
 import joblib
 import numpy as np
+import pandas as pd
 
 from flask import jsonify
 from sklearn.metrics.pairwise import cosine_similarity
@@ -9,14 +10,38 @@ from sklearn.metrics.pairwise import cosine_similarity
 # Load Required Files
 # -----------------------------
 
-movies = pickle.load(open("data/movies.pkl", "rb"))
+# movies = pickle.load(open("data/movies.pkl", "rb"))
 
-movie_vectors = pickle.load(open("data/movie_vectors.pkl", "rb"))
+# movie_vectors = pickle.load(open("data/movie_vectors.pkl", "rb"))
 
-svd_model = joblib.load("data/svd_model.pkl")
+# svd_model = joblib.load("data/svd_model.pkl")
 
-trainset = joblib.load("data/trainset.pkl")
+# trainset = joblib.load("data/trainset.pkl")
 
+movies = None
+movie_vectors = None
+movies_db = None
+svd_model = None
+trainset = None
+
+
+def load_content_models():
+    global movies, movie_vectors, movies_db
+
+    if movies is None:
+        print("Loading content models...")
+        movies = pickle.load(open("data/movies.pkl", "rb"))
+        movie_vectors = pickle.load(open("data/movie_vectors.pkl", "rb"))
+        movies_db = pd.read_csv("data/movies_DB.csv")
+
+
+def load_svd_models():
+    global svd_model, trainset
+
+    if svd_model is None:
+        print("Loading SVD models...")
+        svd_model = pickle.load(open("data/svd_model.pkl", "rb"))
+        trainset = pickle.load(open("data/trainset.pkl", "rb"))
 print("Hybrid Recommendation Model Loaded Successfully!")
 
 # -------------------------------------------------------
@@ -24,6 +49,10 @@ print("Hybrid Recommendation Model Loaded Successfully!")
 # -------------------------------------------------------
 
 def hybrid_recommend(movie_id, user_id):
+
+    # Load models only when required
+    load_content_models()
+    load_svd_models()
 
     # Find movie index
     movie_index = movies[movies["movieId"] == movie_id].index
