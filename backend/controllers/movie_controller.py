@@ -9,10 +9,36 @@ from database.db import db
 # Load Datasets Once
 # =====================================================
 
-movies = pickle.load(open("data/movies.pkl", "rb"))
-movies_db = pd.read_csv("data/movies_DB.csv")
-movies_db = movies_db.set_index("movie_id")
-print(movies.columns.tolist())
+# movies = pickle.load(open("data/movies.pkl", "rb"))
+# movies_db = pd.read_csv("data/movies_DB.csv")
+# movies_db = movies_db.set_index("movie_id")
+# print(movies.columns.tolist())
+
+movies = None
+movies_db = None
+
+
+def load_movie_data():
+
+    global movies, movies_db
+
+    if movies is None:
+
+        print("Loading movie data...")
+
+        movies = pickle.load(
+            open("data/movies.pkl", "rb")
+        )
+
+        movies_db = pd.read_csv(
+            "data/movies_DB.csv"
+        )
+
+        movies_db = movies_db.set_index(
+            "movie_id"
+        )
+
+        print("Movie data loaded!")
 
 # =====================================================
 # Helper Function
@@ -42,6 +68,8 @@ def movie_response(df):
 
 def get_movies():
 
+    load_movie_data()
+
     result = movies.head(20)
 
     return movie_response(result)
@@ -53,6 +81,8 @@ def get_movies():
 # =====================================================
 
 def get_trending_movies():
+
+    load_movie_data()
 
     result = (
         movies
@@ -72,6 +102,8 @@ def get_trending_movies():
 # =====================================================
 
 def get_top_rated_movies():
+
+    load_movie_data()
 
     if "vote_average" in movies.columns:
 
@@ -106,6 +138,8 @@ def get_top_rated_movies():
 
 def get_latest_movies():
 
+    load_movie_data()
+
     result = (
         movies
         .sort_values(
@@ -124,6 +158,8 @@ def get_latest_movies():
 # =====================================================
 
 def get_movie(movie_id):
+
+    load_movie_data()
 
     # Convert URL parameter to integer
     try:
@@ -285,156 +321,156 @@ def get_movie(movie_id):
     # Parse JSON-like fields
     # -----------------------------
 
-    def parse_field(value, default):
+    # def parse_field(value, default):
 
-        if pd.isna(value):
+    #     if pd.isna(value):
 
-            return default
+    #         return default
 
 
-        try:
+    #     try:
 
-            return ast.literal_eval(value)
+    #         return ast.literal_eval(value)
 
 
-        except:
+    #     except:
 
-            return default
+    #         return default
 
 
 
-    cast = parse_field(
-        details.get("cast"),
-        []
-    )
+    # cast = parse_field(
+    #     details.get("cast"),
+    #     []
+    # )
 
 
-    genres = parse_field(
-        details.get("genres"),
-        []
-    )
+    # genres = parse_field(
+    #     details.get("genres"),
+    #     []
+    # )
 
 
-    posters = parse_field(
-        details.get("poster_urls"),
-        []
-    )
+    # posters = parse_field(
+    #     details.get("poster_urls"),
+    #     []
+    # )
 
 
-    videos = parse_field(
-        details.get("video_keys"),
-        []
-    )
+    # videos = parse_field(
+    #     details.get("video_keys"),
+    #     []
+    # )
 
 
-    reviews = parse_field(
-        details.get("review_texts"),
-        []
-    )
+    # reviews = parse_field(
+    #     details.get("review_texts"),
+    #     []
+    # )
 
 
-    external_ids = parse_field(
-        details.get("external_ids"),
-        {}
-    )
+    # external_ids = parse_field(
+    #     details.get("external_ids"),
+    #     {}
+    # )
 
 
 
-    # -----------------------------
-    # Final Response
-    # -----------------------------
+    # # -----------------------------
+    # # Final Response
+    # # -----------------------------
 
-    return jsonify({
+    # return jsonify({
 
-        "success": True,
+    #     "success": True,
 
 
-        "movieId":
-            int(movie["movieId"]),
+    #     "movieId":
+    #         int(movie["movieId"]),
 
 
-        "tmdbId":
-            tmdb_id,
+    #     "tmdbId":
+    #         tmdb_id,
 
 
-        "title":
-            details["title"],
+    #     "title":
+    #         details["title"],
 
 
-        "overview":
-            details["overview"],
+    #     "overview":
+    #         details["overview"],
 
 
-        "genres":
-            genres,
+    #     "genres":
+    #         genres,
 
 
-        "director":
-            details["director"],
+    #     "director":
+    #         details["director"],
 
 
-        "cast":
-            cast,
+    #     "cast":
+    #         cast,
 
 
-        "poster_url":
-            details["poster_url"],
+    #     "poster_url":
+    #         details["poster_url"],
 
 
-        "poster_urls":
-            posters,
+    #     "poster_urls":
+    #         posters,
 
 
-        "release_date":
-            details["release_date"],
+    #     "release_date":
+    #         details["release_date"],
 
 
-        "runtime":
-            int(details["runtime"])
-            if pd.notna(details["runtime"])
-            else None,
+    #     "runtime":
+    #         int(details["runtime"])
+    #         if pd.notna(details["runtime"])
+    #         else None,
 
 
-        "budget":
-            int(details["budget"])
-            if pd.notna(details["budget"])
-            else None,
+    #     "budget":
+    #         int(details["budget"])
+    #         if pd.notna(details["budget"])
+    #         else None,
 
 
-        "revenue":
-            int(details["revenue"])
-            if pd.notna(details["revenue"])
-            else None,
+    #     "revenue":
+    #         int(details["revenue"])
+    #         if pd.notna(details["revenue"])
+    #         else None,
 
 
-        "tagline":
-            None
-            if pd.isna(details["tagline"])
-            else details["tagline"],
+    #     "tagline":
+    #         None
+    #         if pd.isna(details["tagline"])
+    #         else details["tagline"],
 
 
-        "review_texts":
-            reviews,
+    #     "review_texts":
+    #         reviews,
 
 
-        "video_keys":
-            videos,
+    #     "video_keys":
+    #         videos,
 
 
-        "external_ids":
-            external_ids,
+    #     "external_ids":
+    #         external_ids,
 
 
-        "certification":
-            None
-            if pd.isna(details["certification"])
-            else details["certification"],
+    #     "certification":
+    #         None
+    #         if pd.isna(details["certification"])
+    #         else details["certification"],
 
 
-        "popularity":
-            float(details["popularity"])
+    #     "popularity":
+    #         float(details["popularity"])
 
-    })
+    # })
 
 # --------------------------------------------------
 # Search Movies
@@ -463,12 +499,12 @@ def search_movies():
 
 
 
-    movies = []
+    movies_result = []
 
 
     for movie in results:
 
-        movies.append({
+        movies_result.append({
 
             "movieId": movie.get("movieId"),
             "title": movie.get("title"),
@@ -479,37 +515,40 @@ def search_movies():
         })
 
 
-    return jsonify(movies)  
+    return jsonify(movies_result)  
 
    # --------------------------------------------------
 # Get Movies By Genre
 # --------------------------------------------------
 
+# --------------------------------------------------
+# Get Movies By Genre
+# --------------------------------------------------
+
 def get_movies_by_genre(genre):
 
-    results = []
+    load_movie_data()
 
+    results = []
 
     # Normalize genre
     genre = genre.lower()
 
 
-    # Create lookup only once
     for _, movie in movies.iterrows():
 
         tmdb_id = movie["tmdbId"]
 
 
-        details = movies_db[
-            movies_db["movie_id"] == tmdb_id
-        ]
-
-
-        if details.empty:
+        # Since movies_db is indexed by movie_id
+        if tmdb_id not in movies_db.index:
             continue
 
 
-        genres = details.iloc[0]["genres"]
+        details = movies_db.loc[tmdb_id]
+
+
+        genres = details.get("genres", "")
 
 
         if genre in str(genres).lower():
