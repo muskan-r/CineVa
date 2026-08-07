@@ -22,9 +22,15 @@ app = Flask(__name__)
 
 app.config.from_object(Config)
 
+from flask_cors import CORS
+
 CORS(
     app,
-    resources={r"/api/*": {"origins": "http://localhost:5173"}},
+    resources={r"/api/*": {"origins": [
+        "http://localhost:5173",
+        "https://cineva-olive.vercel.app"
+    ]}},
+    supports_credentials=True
 )
 
 # Register Blueprints
