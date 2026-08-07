@@ -1,7 +1,6 @@
 import pickle
 import pandas as pd
-from flask import jsonify,request
-import ast
+from flask import jsonify, request
 from database.db import db
 
 
@@ -9,18 +8,16 @@ from database.db import db
 # Load Datasets Once
 # =====================================================
 
-# movies = pickle.load(open("data/movies.pkl", "rb"))
-# movies_db = pd.read_csv("data/movies_DB.csv")
-# movies_db = movies_db.set_index("movie_id")
-# print(movies.columns.tolist())
+# Only movies.pkl is loaded into memory now.
+# movies_DB.csv has been migrated into the "movies_details" MongoDB
+# collection (see migrate_movies_db.py) and is queried on demand instead.
 
 movies = None
-movies_db = None
 
 
 def load_movie_data():
 
-    global movies, movies_db
+    global movies
 
     if movies is None:
 
@@ -30,15 +27,8 @@ def load_movie_data():
             open("data/movies.pkl", "rb")
         )
 
-        movies_db = pd.read_csv(
-            "data/movies_DB.csv"
-        )
-
-        movies_db = movies_db.set_index(
-            "movie_id"
-        )
-
         print("Movie data loaded!")
+
 
 # =====================================================
 # Helper Function
@@ -188,10 +178,12 @@ def get_movie(movie_id):
     tmdb_id = int(movie["tmdbId"])
 
     # -----------------------------
-    # Fast lookup in movies_DB
+    # Lookup in MongoDB instead of movies_DB.csv
     # -----------------------------
 
-    if tmdb_id not in movies_db.index:
+    details = db["movies_details"].find_one({"movie_id": tmdb_id})
+
+    if details is None:
 
         return jsonify({
 
@@ -219,38 +211,14 @@ def get_movie(movie_id):
 
         })
 
-    details = movies_db.loc[tmdb_id]
-
-    # -----------------------------
-    # Parse JSON-like fields
-    # -----------------------------
-
-    def parse_field(value, default):
-
-        if pd.isna(value):
-            return default
-
-        try:
-            return ast.literal_eval(value)
-
-        except:
-            return default
-
-    cast = parse_field(details.get("cast"), [])
-
-    genres = parse_field(details.get("genres"), [])
-
-    posters = parse_field(details.get("poster_urls"), [])
-
-    videos = parse_field(details.get("video_keys"), [])
-
-    reviews = parse_field(details.get("review_texts"), [])
-
-    external_ids = parse_field(details.get("external_ids"), {})
-
     # -----------------------------
     # Final Response
     # -----------------------------
+    # Fields are already native Python types / lists / dicts because they
+    # were stored that way during migration, so no ast.literal_eval or
+    # pd.isna checks are needed here anymore.
+
+    details.pop("_id", None)
 
     return jsonify({
 
@@ -260,217 +228,41 @@ def get_movie(movie_id):
 
         "tmdbId": tmdb_id,
 
-        "title": details["title"],
+        "title": details.get("title"),
 
-        "overview": details["overview"],
+        "overview": details.get("overview"),
 
-        "genres": genres,
+        "genres": details.get("genres", []),
 
-        "director": details["director"],
+        "director": details.get("director"),
 
-        "cast": cast,
+        "cast": details.get("cast", []),
 
-        "poster_url": details["poster_url"],
+        "poster_url": details.get("poster_url"),
 
-        "poster_urls": posters,
+        "poster_urls": details.get("poster_urls", []),
 
-        "release_date": details["release_date"],
+        "release_date": details.get("release_date"),
 
-        "runtime": (
-            int(details["runtime"])
-            if pd.notna(details["runtime"])
-            else None
-        ),
+        "runtime": details.get("runtime"),
 
-        "budget": (
-            int(details["budget"])
-            if pd.notna(details["budget"])
-            else None
-        ),
+        "budget": details.get("budget"),
 
-        "revenue": (
-            int(details["revenue"])
-            if pd.notna(details["revenue"])
-            else None
-        ),
+        "revenue": details.get("revenue"),
 
-        "tagline": (
-            None
-            if pd.isna(details["tagline"])
-            else details["tagline"]
-        ),
+        "tagline": details.get("tagline"),
 
-        "review_texts": reviews,
+        "review_texts": details.get("review_texts", []),
 
-        "video_keys": videos,
+        "video_keys": details.get("video_keys", []),
 
-        "external_ids": external_ids,
+        "external_ids": details.get("external_ids", {}),
 
-        "certification": (
-            None
-            if pd.isna(details["certification"])
-            else details["certification"]
-        ),
+        "certification": details.get("certification"),
 
-        "popularity": float(details["popularity"])
+        "popularity": float(details.get("popularity", 0) or 0)
 
     })
-
-
-    # -----------------------------
-    # Parse JSON-like fields
-    # -----------------------------
-
-    # def parse_field(value, default):
-
-    #     if pd.isna(value):
-
-    #         return default
-
-
-    #     try:
-
-    #         return ast.literal_eval(value)
-
-
-    #     except:
-
-    #         return default
-
-
-
-    # cast = parse_field(
-    #     details.get("cast"),
-    #     []
-    # )
-
-
-    # genres = parse_field(
-    #     details.get("genres"),
-    #     []
-    # )
-
-
-    # posters = parse_field(
-    #     details.get("poster_urls"),
-    #     []
-    # )
-
-
-    # videos = parse_field(
-    #     details.get("video_keys"),
-    #     []
-    # )
-
-
-    # reviews = parse_field(
-    #     details.get("review_texts"),
-    #     []
-    # )
-
-
-    # external_ids = parse_field(
-    #     details.get("external_ids"),
-    #     {}
-    # )
-
-
-
-    # # -----------------------------
-    # # Final Response
-    # # -----------------------------
-
-    # return jsonify({
-
-    #     "success": True,
-
-
-    #     "movieId":
-    #         int(movie["movieId"]),
-
-
-    #     "tmdbId":
-    #         tmdb_id,
-
-
-    #     "title":
-    #         details["title"],
-
-
-    #     "overview":
-    #         details["overview"],
-
-
-    #     "genres":
-    #         genres,
-
-
-    #     "director":
-    #         details["director"],
-
-
-    #     "cast":
-    #         cast,
-
-
-    #     "poster_url":
-    #         details["poster_url"],
-
-
-    #     "poster_urls":
-    #         posters,
-
-
-    #     "release_date":
-    #         details["release_date"],
-
-
-    #     "runtime":
-    #         int(details["runtime"])
-    #         if pd.notna(details["runtime"])
-    #         else None,
-
-
-    #     "budget":
-    #         int(details["budget"])
-    #         if pd.notna(details["budget"])
-    #         else None,
-
-
-    #     "revenue":
-    #         int(details["revenue"])
-    #         if pd.notna(details["revenue"])
-    #         else None,
-
-
-    #     "tagline":
-    #         None
-    #         if pd.isna(details["tagline"])
-    #         else details["tagline"],
-
-
-    #     "review_texts":
-    #         reviews,
-
-
-    #     "video_keys":
-    #         videos,
-
-
-    #     "external_ids":
-    #         external_ids,
-
-
-    #     "certification":
-    #         None
-    #         if pd.isna(details["certification"])
-    #         else details["certification"],
-
-
-    #     "popularity":
-    #         float(details["popularity"])
-
-    # })
 
 # --------------------------------------------------
 # Search Movies
@@ -521,37 +313,24 @@ def search_movies():
 # Get Movies By Genre
 # --------------------------------------------------
 
-# --------------------------------------------------
-# Get Movies By Genre
-# --------------------------------------------------
-
 def get_movies_by_genre(genre):
 
     load_movie_data()
 
+    # Ask MongoDB which tmdb ids match this genre, instead of looping
+    # through every row of a CSV-backed DataFrame in Python.
+    matching_docs = db["movies_details"].find(
+        {"genres": {"$regex": genre, "$options": "i"}},
+        {"movie_id": 1}
+    )
+
+    tmdb_id_set = {doc["movie_id"] for doc in matching_docs}
+
     results = []
-
-    # Normalize genre
-    genre = genre.lower()
-
 
     for _, movie in movies.iterrows():
 
-        tmdb_id = movie["tmdbId"]
-
-
-        # Since movies_db is indexed by movie_id
-        if tmdb_id not in movies_db.index:
-            continue
-
-
-        details = movies_db.loc[tmdb_id]
-
-
-        genres = details.get("genres", "")
-
-
-        if genre in str(genres).lower():
+        if movie["tmdbId"] in tmdb_id_set:
 
             results.append({
 
@@ -564,9 +343,7 @@ def get_movies_by_genre(genre):
 
             })
 
-
         if len(results) >= 20:
             break
-
 
     return jsonify(results)

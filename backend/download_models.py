@@ -11,7 +11,7 @@ repo_id = "MuskanGulati/cineva-models"
 files = [
     "movies.pkl",
     "movie_vectors.pkl",
-    "movies_DB.csv",
+    # "movies_DB.csv",
     "svd_model.pkl",
     "trainset.pkl"
 ]
